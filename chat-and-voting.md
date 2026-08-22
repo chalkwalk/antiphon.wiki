@@ -39,10 +39,68 @@ does for chords: it sends an ordinary chat message in a tagged form.
 - `/key Dm` sends `[key: D minor]`, which Antiphon shows in the header and every
   other client shows as plain text. Nothing is invented on the wire and no other
   client has to cooperate.
-- A line like `| Dm7 | G7 | Bb | Am7 |` is recognised as a chord progression and
-  displayed as one.
+- `/chords Am F C G` sends `| Am | F | C | G |`, which Jamtaba understands and
+  Antiphon draws.
 
-Keys are read **only** from that tagged form, never from free chat text.
+**Somebody on another client can set the key too**, in either of two ways: type
+the tag `[key: D minor]` by hand, or put `/key D minor` at the **start** of a
+line. Other clients pass an unknown slash command straight through as chat, so
+the second works everywhere and is easier to type.
+
+The two forms exist because neither can do the other's job. The tag is matched
+anywhere in a line, so it can ride in the room topic -- which matters, because
+NINJAM replays no chat to somebody who joins later, and the topic is the only
+room state that persists. The `/key` form is matched only at the start of a
+line, which is what lets anyone *talk about* it: a sentence mentioning
+`/key D minor` in passing does not change the key, where a sentence mentioning
+the tag would.
+
+Keys are read **only** from those two forms, never from free chat text.
 Guessing at prose is how you end up with a header confidently announcing that
 the room is playing in "I am tired" -- which is a real entry in another client's
 own test suite.
+
+### Reading the chart
+
+An announced chart appears as a row of chord names just above the phase bar,
+each one where its change actually falls in the interval. The moving bar sweeps
+through them, so you can see the next chord coming rather than being told it
+exists after it arrives. The chord sounding now is the bright one, and the same
+chart in roman numerals sits at the right of the row above.
+
+Only a chart somebody announced is ever drawn. If nobody has said what you are
+playing over, the row is not there.
+
+**Bars matter.** `| Dm7 | C# Csus |` is two bars, and the second one holds two
+chords -- so Dm7 lasts twice as long as either of them. Writing the same three
+chords as `| Dm7 | C# | Csus |` gives each of them a third of the interval,
+which is a different piece of music.
+
+### Degrees, if you think that way
+
+`/chords` also takes roman numerals and scale degrees, once a key is set:
+
+- `/chords ii V I` in C major sends `| Dm7 | G7 | Cmaj7 |`
+- `/chords i VI III VII` in D minor sends `| Dm | Bb | F | C |`
+- `/chords 1 4 b6` sends `| C | F | Ab |`
+
+Case carries the quality -- `IV` is major, `iv` is minor -- and a plain number
+takes whatever chord the key already has on that degree. Your client works the
+chords out and sends the ordinary chord names, so nobody else in the room needs
+to know you typed it that way.
+
+Each chord is spelled against the key rather than the whole chart being spelled
+one way. D major takes sharps, so its chords are written with sharps -- but a
+flattened second in it is still `Eb7`, because that is what the notation wants
+however the key signature reads.
+
+### The key nobody said
+
+If someone announces a chart and no key has been set, Antiphon works out what
+key the chords suggest and offers it on the chip under the chat, next to a
+**Set key** button. Clicking it announces the key the same way `/key` would.
+
+It only offers when the chords are actually decisive. `| Dm7 | G7 | Cmaj7 |` can
+only be C major; `| Am | F | C | G |` is equally at home in C major and A minor,
+so nothing appears -- a suggestion that is wrong half the time is worse than no
+suggestion.
